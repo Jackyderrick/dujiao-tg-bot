@@ -1,0 +1,6 @@
+services:
+  tgfaka:
+    image: tgfaka
+    build:
+      context: .
+      dockerfile: ./Dockerfile
