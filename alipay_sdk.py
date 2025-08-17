@@ -10,6 +10,10 @@ from config import (
     ALIPAY_NOTIFY_URL
 )
 import logging
+import os
+from alipay.aop.api.AlipayClientConfig import AlipayClientConfig
+from alipay.aop.api.DefaultAlipayClient import DefaultAlipayClient
+from logging import getLogger
 
 # 配置日志
 logger = logging.getLogger(__name__)
@@ -117,4 +121,38 @@ def verify_payment_notify(data):
     except Exception as e:
         logger.error(f"验证支付宝通知签名失败: {str(e)}")
         return False
+
+def get_alipay_client():
+    """
+    创建并返回一个配置好的支付宝客户端实例
+    """
+    # 读取环境变量
+    app_id = os.getenv("ALIPAY_APP_ID")
+    app_private_key_path = os.getenv("ALIPAY_APP_PRIVATE_KEY_PATH")
+    alipay_public_key_path = os.getenv("ALIPAY_ALIPAY_PUBLIC_KEY_PATH")
+
+    if not all([app_id, app_private_key_path, alipay_public_key_path]):
+        logger.error("Alipay configuration is missing from environment variables.")
+        return None
+
+    # 读取密钥文件内容
+    try:
+        with open(app_private_key_path, 'r') as f:
+            app_private_key = f.read()
+        with open(alipay_public_key_path, 'r') as f:
+            alipay_public_key = f.read()
+    except FileNotFoundError as e:
+        logger.error(f"Alipay key file not found: {e}")
+        return None
+
+    # 配置客户端
+    alipay_client_config = AlipayClientConfig()
+    alipay_client_config.server_url = "https://openapi.alipay.com/gateway.do"
+    alipay_client_config.app_id = app_id
+    alipay_client_config.app_private_key = app_private_key
+    alipay_client_config.alipay_public_key = alipay_public_key
+
+    # 创建客户端
+    client = DefaultAlipayClient(alipay_client_config=alipay_client_config, logger=logger)
     
+    return client

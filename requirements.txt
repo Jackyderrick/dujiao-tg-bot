@@ -1,9 +1,6 @@
 python-telegram-bot==12.8
-mysql-connector-python==8.0.29
-python-dotenv==1.0.0
-python-dateutil==2.8.2
-# 使用特定版本的支付宝SDK，确保AliPay类存在
-alipay-sdk-python==3.3.398
-Pillow==9.2.0
-qrcode==7.3.1
-pycryptodome==3.18.0
+python-dotenv
+mysql-connector-python
+apscheduler
+alipay-sdk-python>=3.1.6
+qrcode[pil]
